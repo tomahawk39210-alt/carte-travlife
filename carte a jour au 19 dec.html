@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carte interactive – France</title>
+
+<!-- Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+h2 {
+    text-align: center;
+    margin: 10px 0;
+}
+
+#map {
+    height: 90vh;
+    width: 100%;
+}
+
+
+
+/* Miniature YouTube */
+.popup-thumbnail {
+    width: 100%;
+    max-width: 280px;
+    display: block;
+    margin: 0 auto;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    transition: transform 0.25s ease;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.45);
+
+}
+
+.popup-thumbnail:hover {
+    transform: scale(1.05);
+}
+
+/* Bouton */
+.popup-button {
+    margin-top: 12px;
+    padding: 10px 16px;
+    background: black;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.popup-button:hover {
+    transform: scale(1.05);
+    opacity: 0.9;
+}
+
+/* Tooltip miniature au survol */
+.leaflet-tooltip.preview-tooltip {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    pointer-events: none; /* 🔑 permet le clic sur le marker */
+}
+
+.preview-thumbnail {
+    width: 160px;
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+}
+/* Popup Leaflet totalement transparente */
+.leaflet-popup-content-wrapper {
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+}
+
+.leaflet-popup-tip {
+    background: transparent;
+    box-shadow: none;
+}
+
+/* Supprime les marges internes Leaflet */
+.leaflet-popup-content {
+    margin: 0;
+}
+/* Marker rond moderne */
+.custom-marker {
+    width: 14px;
+    height: 14px;
+    background: #111;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 0 0 4px rgba(0,0,0,0.15);
+}
+/* Marker emoji rouge */
+
+.emoji-marker {
+    font-size: 22px;
+    line-height: 22px;
+    cursor: pointer;
+}
+.leaflet-pane.leaflet-overlay-pane {
+    opacity: 0.65;
+}
+
+
+
+
+
+
+</style>
+</head>
+
+<body>
+
+<h2>Carte vidéo des randonnées de france </h2>
+<div id="map"></div>
+
+<script>
+// Initialisation de la carte
+const map = L.map('map').setView([46.6, 2.5], 6);
+
+// Fond de carte
+L.tileLayer(
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  { attribution: 'Tiles © Esri' }
+).addTo(map);
+
+
+const labels = L.tileLayer(
+  'https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png',
+  {
+    subdomains: 'abcd',
+    maxZoom: 19
+  }
+).addTo(map);
+
+
+
+
+
+
+// Données des points
+const points = [
+    {
+        name: "Bayonne",
+        coords: [43.49332, -1.47363],
+        video: "https://www.youtube.com/watch?v=phFg6HcGWAI",
+        thumbnail: "https://tse3.mm.bing.net/th/id/OIP.KrICcV0gyVFlN5OJteIqHgHaE8?pid=Api"
+    },
+    {
+        name: "Paris",
+        coords: [48.8566, 2.3522],
+        video: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        thumbnail: "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
+    },
+    {
+        name: "Montpellier",
+        coords: [43.61296, 3.87005],
+        video: "https://youtu.be/OfTM60zX-tw",
+        thumbnail: "https://tse4.mm.bing.net/th/id/OIP.EkV-hTsYT3x1ZmZy8jzxlQHaE7?pid=Api"
+    },
+    {
+        name: "Crozon",
+        coords: [48.24702901429393, -4.488615604073853],
+        video: "https://youtu.be/S7w0EXxQhRo",
+        thumbnail: "https://i9.ytimg.com/vi/S7w0EXxQhRo/mqdefault.jpg?sqp=CKjolcoG-oaymwEmCMACELQB8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGDggVCh_MA8=&rs=AOn4CLBxvCsqihRDFrV9BFzA-YBOUR9GpA"
+    },
+    {
+        name: "La palmyre (ZOO)",
+        coords: [45.706653071117614, -1.1728901202740198],
+        video: "https://youtu.be/3rHgoJSQNuw?si=MXC9kNeTss7ZNJQB",
+        thumbnail: "https://i.ytimg.com/an_webp/3rHgoJSQNuw/mqdefault_6s.webp?du=3000&sqp=CLy6lcoG&rs=AOn4CLCUSKx0ESUJWnhi-3QP_UFhJdHtxQ"
+    },
+];
+
+// Ajout des marqueurs
+points.forEach(point => {
+
+    const icon = L.divIcon({
+        html: "📍",
+        className: "emoji-marker",
+        iconSize: [22, 22],
+        iconAnchor: [11, 22]
+    });
+
+    const marker = L.marker(point.coords, { icon }).addTo(map);
+
+    // Popup au clic
+    marker.bindPopup(`
+        <div style="text-align:center; max-width:300px; padding:6px;">
+            <h3>${point.name}</h3>
+
+            <a href="${point.video}" target="_blank" rel="noopener noreferrer">
+                <img class="popup-thumbnail"
+                     src="${point.thumbnail}"
+                     alt="Miniature ${point.name}">
+            </a>
+
+            <a href="${point.video}" target="_blank" rel="noopener noreferrer">
+                <button class="popup-button">▶ Voir la vidéo</button>
+            </a>
+        </div>
+    `);
+
+    // Tooltip miniature au survol (non bloquant)
+  marker.bindTooltip(`
+    <div class="preview-container">
+        <div class="preview-title">${point.name}</div>
+        <img class="preview-thumbnail" src="${point.thumbnail}">
+    </div>
+`, {
+    direction: 'top',
+    offset: [0, -15],
+    opacity: 1,
+    className: 'preview-tooltip',
+    permanent: false
+});
+
+});
+
+</script>
+
+</body>
+</html>
